@@ -15,7 +15,8 @@ export const BUCKET = 'gallery';
 const MANIFEST = 'manifest.json';
 const SESSION_KEY = 'hp_admin_session';
 
-const BASE = SUPABASE_URL.replace(/\/+$/, '');
+// Tolerate pasted variants like ".../rest/v1/" or trailing spaces.
+const BASE = SUPABASE_URL.trim().replace(/\/(rest|auth|storage)\/v1\/?$/, '').replace(/\/+$/, '');
 
 export const isConfigured =
     /^https:\/\/.+/.test(BASE) && !BASE.includes('PROJE-ID') && SUPABASE_ANON_KEY.length > 30;
