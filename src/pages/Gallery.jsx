@@ -5,45 +5,24 @@ import Footer from '../components/Footer';
 import carIcon from '../assets/car-icon.png';
 import galleryBanner from '../assets/gallery-banner.jpg';
 import SEO from '../components/SEO';
-// Category display names (edited from the /admin panel)
-import galleryTitles from '../data/galleryTitles.json';
-
-// Dynamically import all images in the gallery subfolders
-const imageGlob = import.meta.glob('../assets/gallery/**/*.{jpg,jpeg,png,webp,svg}', { eager: true, query: '?url', import: 'default' });
-
-const naturalCompare = (a, b) => a.localeCompare(b, undefined, { numeric: true, sensitivity: 'base' });
-
-const formatTitle = (slug) => {
-    if (galleryTitles[slug]) return galleryTitles[slug];
-
-    return slug.split('-').map(word => word.charAt(0).toUpperCase() + word.slice(1)).join(' ');
-};
+import { mergeGallery } from '../lib/galleryData';
+import { fetchPublicManifest } from '../lib/supabaseGallery';
 
 export default function Gallery() {
     const [activeCategory, setActiveCategory] = useState(null);
     const [lightboxImage, setLightboxImage] = useState(null);
 
-    const categories = useMemo(() => {
-        const categoriesMap = {};
-        const sortedPaths = Object.keys(imageGlob).sort(naturalCompare);
-        for (const path of sortedPaths) {
-            const parts = path.split('/');
-            const folderName = parts[parts.length - 2];
-            const imageUrl = imageGlob[path];
-
-            if (folderName === 'gallery') continue;
-
-            if (!categoriesMap[folderName]) {
-                categoriesMap[folderName] = {
-                    id: folderName,
-                    title: formatTitle(folderName),
-                    images: []
-                };
-            }
-            categoriesMap[folderName].images.push(imageUrl);
-        }
-        return Object.values(categoriesMap).sort((a, b) => a.title.localeCompare(b.title));
+    // Bundled photos show immediately; photos uploaded from /admin are added once loaded.
+    const [manifest, setManifest] = useState(null);
+    useEffect(() => {
+        let cancelled = false;
+        fetchPublicManifest()
+            .then((m) => !cancelled && setManifest(m))
+            .catch(() => { /* keep showing bundled photos */ });
+        return () => { cancelled = true; };
     }, []);
+
+    const categories = useMemo(() => mergeGallery(manifest), [manifest]);
 
     const currentCategory = activeCategory ? categories.find(c => c.id === activeCategory) : null;
 
