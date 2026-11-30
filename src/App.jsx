@@ -5,6 +5,7 @@ import Home from './pages/Home';
 
 const Services = React.lazy(() => import('./pages/Services'));
 const Gallery = React.lazy(() => import('./pages/Gallery'));
+const Admin = React.lazy(() => import('./pages/Admin'));
 
 function ScrollToHash() {
   const { pathname, hash } = useLocation();
@@ -36,6 +37,7 @@ function App() {
           <Route path="/" element={<Home />} />
           <Route path="/services" element={<Services />} />
           <Route path="/gallery" element={<Gallery />} />
+          <Route path="/admin" element={<Admin />} />
         </Routes>
       </Suspense>
     </>

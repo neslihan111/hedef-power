@@ -5,22 +5,16 @@ import Footer from '../components/Footer';
 import carIcon from '../assets/car-icon.png';
 import galleryBanner from '../assets/gallery-banner.jpg';
 import SEO from '../components/SEO';
+// Category display names (edited from the /admin panel)
+import galleryTitles from '../data/galleryTitles.json';
 
 // Dynamically import all images in the gallery subfolders
 const imageGlob = import.meta.glob('../assets/gallery/**/*.{jpg,jpeg,png,webp,svg}', { eager: true, query: '?url', import: 'default' });
 
+const naturalCompare = (a, b) => a.localeCompare(b, undefined, { numeric: true, sensitivity: 'base' });
+
 const formatTitle = (slug) => {
-    const exactMatches = {
-        'albien-smart-kit-donusum': 'Albien Smart Kit Dönüşüm',
-        'albien-smart-kit-montaj': 'Albien Smart Kit Montaj',
-        'fiat-egea-atiker-obd-kit': 'Fiat Egea OBD Uygulama',
-        'renault-atiker-montaj': 'Renault Atiker Montaj',
-        'clio-atiker-montaj': 'Clio Atiker Montaj',
-        'yag-bakimi': 'Yağ Bakımı',
-        'yazilim-araclar': 'Yazılım Araçları'
-    };
-    
-    if (exactMatches[slug]) return exactMatches[slug];
+    if (galleryTitles[slug]) return galleryTitles[slug];
 
     return slug.split('-').map(word => word.charAt(0).toUpperCase() + word.slice(1)).join(' ');
 };
@@ -31,7 +25,8 @@ export default function Gallery() {
 
     const categories = useMemo(() => {
         const categoriesMap = {};
-        for (const path in imageGlob) {
+        const sortedPaths = Object.keys(imageGlob).sort(naturalCompare);
+        for (const path of sortedPaths) {
             const parts = path.split('/');
             const folderName = parts[parts.length - 2];
             const imageUrl = imageGlob[path];
