@@ -20,7 +20,7 @@ returns boolean
 language sql
 stable
 as $$
-  select coalesce(auth.jwt() ->> 'email', '') = any (array['sahip@ornek.com'])
+  select coalesce(auth.jwt() ->> 'email', '') = any (array['hedefotogaz27@hotmail.com'])
 $$;
 
 -- 3) Kurallar: yalnızca yetkili e-posta ekleyebilir / değiştirebilir / silebilir.
