@@ -5,50 +5,24 @@ import Footer from '../components/Footer';
 import carIcon from '../assets/car-icon.png';
 import galleryBanner from '../assets/gallery-banner.jpg';
 import SEO from '../components/SEO';
-
-// Dynamically import all images in the gallery subfolders
-const imageGlob = import.meta.glob('../assets/gallery/**/*.{jpg,jpeg,png,webp,svg}', { eager: true, query: '?url', import: 'default' });
-
-const formatTitle = (slug) => {
-    const exactMatches = {
-        'albien-smart-kit-donusum': 'Albien Smart Kit Dönüşüm',
-        'albien-smart-kit-montaj': 'Albien Smart Kit Montaj',
-        'fiat-egea-atiker-obd-kit': 'Fiat Egea OBD Uygulama',
-        'renault-atiker-montaj': 'Renault Atiker Montaj',
-        'clio-atiker-montaj': 'Clio Atiker Montaj',
-        'yag-bakimi': 'Yağ Bakımı',
-        'yazilim-araclar': 'Yazılım Araçları'
-    };
-    
-    if (exactMatches[slug]) return exactMatches[slug];
-
-    return slug.split('-').map(word => word.charAt(0).toUpperCase() + word.slice(1)).join(' ');
-};
+import { mergeGallery } from '../lib/galleryData';
+import { fetchPublicManifest } from '../lib/supabaseGallery';
 
 export default function Gallery() {
     const [activeCategory, setActiveCategory] = useState(null);
     const [lightboxImage, setLightboxImage] = useState(null);
 
-    const categories = useMemo(() => {
-        const categoriesMap = {};
-        for (const path in imageGlob) {
-            const parts = path.split('/');
-            const folderName = parts[parts.length - 2];
-            const imageUrl = imageGlob[path];
-
-            if (folderName === 'gallery') continue;
-
-            if (!categoriesMap[folderName]) {
-                categoriesMap[folderName] = {
-                    id: folderName,
-                    title: formatTitle(folderName),
-                    images: []
-                };
-            }
-            categoriesMap[folderName].images.push(imageUrl);
-        }
-        return Object.values(categoriesMap).sort((a, b) => a.title.localeCompare(b.title));
+    // Bundled photos show immediately; photos uploaded from /admin are added once loaded.
+    const [manifest, setManifest] = useState(null);
+    useEffect(() => {
+        let cancelled = false;
+        fetchPublicManifest()
+            .then((m) => !cancelled && setManifest(m))
+            .catch(() => { /* keep showing bundled photos */ });
+        return () => { cancelled = true; };
     }, []);
+
+    const categories = useMemo(() => mergeGallery(manifest), [manifest]);
 
     const currentCategory = activeCategory ? categories.find(c => c.id === activeCategory) : null;
 
