@@ -1,12 +1,12 @@
 # Supabase'in ücretsiz projeleri 7 gün hareketsiz kalınca duraklatılıyor.
-# Bu görev her gün veritabanına küçük bir istek atarak galeri panelinin
+# Bu görev günde birkaç kez veritabanına küçük bir istek atarak galeri panelinin
 # (hedefpower.com/admin) projesini uyanık tutar. Elle çalıştırmak için:
 # Actions → "Supabase keep-alive" → Run workflow.
 name: Supabase keep-alive
 
 on:
   schedule:
-    - cron: '17 6 * * *' # her gün 09:17 (Türkiye)
+    - cron: '17 */6 * * *' # günde 4 kez (6 saatte bir)
   workflow_dispatch:
 
 permissions:
